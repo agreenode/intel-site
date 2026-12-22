@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾光情报站 · 免费资源每日核实</title>
+<meta name="description" content="只收录无绑卡、无手机号、能长期使用的免费资源：AI 模型、视频生成、免费域名、邮箱、节点与建站工具。标注核实日期，失效下架。">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('intel-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><span class="wash w1"></span><span class="wash w2"></span><span class="wash w3"></span></div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="logo" href="#top"><span class="logo-seal">拾</span><span class="logo-text">拾光<b>情报站</b></span></a>
+    <nav class="topnav">
+      <a href="#list">全部情报</a><a href="#rules">收录标准</a><a href="#guide">新手指南</a>
+    </nav>
+    <button id="themeBtn" class="btn ghost sm" type="button" aria-label="切换深浅色">🌙 深色</button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <p class="eyebrow"><span class="dot"></span> 每日核实 · 失效下架 · 邀请链接必标注</p>
+    <h1>免费的资源，<br><em>先核实，再收录。</em></h1>
+    <p class="sub">只挑<b>无绑卡 · 无手机号 · 能长期用</b>的免费额度。每条标注最后核实日期，没核实的明确写「待核实」，不拿传闻当事实。</p>
+    <div class="searchbox">
+      <span aria-hidden="true">🔍</span>
+      <input id="search" type="search" placeholder="搜一搜：DeepSeek / 视频 / 域名 / 无绑卡…" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+    <div class="stats" id="stats" aria-label="站点统计"></div>
+  </section>
+
+  <section class="toolbar" id="list">
+    <div class="cats" id="cats" role="tablist" aria-label="分类筛选"></div>
+    <div class="toolbar-right">
+      <label class="check"><input type="checkbox" id="onlyVerified"> 只看已核实</label>
+      <select id="sort" aria-label="排序方式">
+        <option value="hot">按热度</option>
+        <option value="new">按核实日期</option>
+        <option value="name">按名称</option>
+        <option value="votes">按好评数</option>
+      </select>
+    </div>
+  </section>
+
+  <p class="result-line" id="resultLine"></p>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty" hidden>
+    <p class="empty-title">没有找到匹配的情报</p>
+    <p>换个关键词，或清掉分类筛选再看看。</p>
+    <button class="btn primary sm" id="resetBtn" type="button">重置筛选</button>
+  </div>
+
+  <section class="panel" id="rules">
+    <h2>收录标准</h2>
+    <div class="cols">
+      <div><h3>优先收录</h3><p>无绑卡、无手机号、无实名就能用；每日签到、每月重置或永久免费层，能长期白用。</p></div>
+      <div><h3>明确标注</h3><p>每条写清最后核实日期；没亲自核实的标「待核实」；带邀请参数的链接会注明，不偷偷换链。</p></div>
+      <div><h3>及时下架</h3><p>读者投票「已失效」多的条目会沉底并复查，确认失效后下架，不占版面。</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="guide">
+    <h2>新手指南 · 三步领额度</h2>
+    <ol class="steps">
+      <li><b>挑</b><span>先看绿色徽章与核实日期，越新越靠谱；「待核实」的先去官网确认规则。</span></li>
+      <li><b>领</b><span>点「直达官网」用邮箱注册，到控制台创建 API Key 并妥善保存，Key 不要发给任何人。</span></li>
+      <li><b>用</b><span>把 Base URL、模型名与 Key 填进你常用的客户端；领不了回来投一票「已失效」。</span></li>
+    </ol>
+    <p class="warn">⚠️ 新站运营方不明，敏感内容不要往里发；注册只走官网直达，谨防仿冒站。</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>拾光情报站 · 福利规则以各官网为准，本站只做情报整理，不保证长期有效。</p>
+  <p id="footUpdated"></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
