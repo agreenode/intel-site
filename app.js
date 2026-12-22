@@ -16,7 +16,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 async function init() {
   let data = null;
   try {
-    const r = await fetch('data.json', { cache: 'no-cache' });
+    const r = await fetch('data.json?v='+Date.now(), { cache: 'no-cache' });
     if (r.ok) data = await r.json();
   } catch {}
   if (!data || !Array.isArray(data.deals)) data = FALLBACK;
