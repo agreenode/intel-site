@@ -25,7 +25,7 @@
   <section class="hero">
     <p class="eyebrow"><span class="dot"></span> 每日核实 · 失效下架 · 邀请链接必标注</p>
     <h1>免费的资源，<br><em>先核实，再收录。</em></h1>
-    <p class="sub">只挑<b>无绑卡 · 无手机号 · 能长期用</b>的免费额度。每条标注最后核实日期，没核实的明确写「待核实」，不拿传闻当事实。</p>
+    <p class="sub">只挑<b>无绑卡 · 无手机号 · 能长期用</b>的免费额度。状态一目了然：🟢 已核实OK、🟡 待核实、🔴 核实不行，不拿传闻当事实。</p>
     <div class="searchbox">
       <span aria-hidden="true">🔍</span>
       <input id="search" type="search" placeholder="搜一搜：DeepSeek / 视频 / 域名 / 无绑卡…" autocomplete="off">
@@ -37,7 +37,12 @@
   <section class="toolbar" id="list">
     <div class="cats" id="cats" role="tablist" aria-label="分类筛选"></div>
     <div class="toolbar-right">
-      <label class="check"><input type="checkbox" id="onlyVerified"> 只看已核实</label>
+      <select id="statusFilter" aria-label="按核实状态筛选">
+        <option value="all">全部状态</option>
+        <option value="ok">🟢 已核实OK</option>
+        <option value="pending">🟡 待核实</option>
+        <option value="bad">🔴 核实不行</option>
+      </select>
       <select id="sort" aria-label="排序方式">
         <option value="hot">按热度</option>
         <option value="new">按核实日期</option>
@@ -59,15 +64,15 @@
     <h2>收录标准</h2>
     <div class="cols">
       <div><h3>优先收录</h3><p>无绑卡、无手机号、无实名就能用；每日签到、每月重置或永久免费层，能长期白用。</p></div>
-      <div><h3>明确标注</h3><p>每条写清最后核实日期；没亲自核实的标「待核实」；带邀请参数的链接会注明，不偷偷换链。</p></div>
-      <div><h3>及时下架</h3><p>读者投票「已失效」多的条目会沉底并复查，确认失效后下架，不占版面。</p></div>
+      <div><h3>明确标注</h3><p>🟢 已核实OK 写清核实日期；🟡 待核实表示还没亲自验证；🔴 核实不行表示验证过但不推荐。链接不带邀请参数。</p></div>
+      <div><h3>及时标红</h3><p>核实发现不行或已失效的条目标 🔴 核实不行并保留警示，读者投票也会帮忙复查。</p></div>
     </div>
   </section>
 
   <section class="panel" id="guide">
     <h2>新手指南 · 三步领额度</h2>
     <ol class="steps">
-      <li><b>挑</b><span>先看绿色徽章与核实日期，越新越靠谱；「待核实」的先去官网确认规则。</span></li>
+      <li><b>挑</b><span>先看状态：🟢 放心领，🟡 先去官网确认规则，🔴 直接跳过。</span></li>
       <li><b>领</b><span>点「直达官网」用邮箱注册，到控制台创建 API Key 并妥善保存，Key 不要发给任何人。</span></li>
       <li><b>用</b><span>把 Base URL、模型名与 Key 填进你常用的客户端；领不了回来投一票「已失效」。</span></li>
     </ol>
