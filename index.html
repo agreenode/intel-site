@@ -1,90 +1,100 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>拾光情报站 · 免费资源每日核实</title>
-<meta name="description" content="只收录无绑卡、无手机号、能长期使用的免费资源：AI 模型、视频生成、免费域名、邮箱、节点与建站工具。标注核实日期，失效下架。">
-<link rel="stylesheet" href="style.css">
-<script>try{var t=localStorage.getItem('intel-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<title>拾光情报站 · 免费模型/视频/机器/域名每日更新</title>
+<meta name="description" content="只收无绑卡、无手机号、能长期白用的免费福利：免费模型 API、免费视频生成、免费 VPS、免费域名。每日更新，人工核实。">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=20261224">
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"><span class="wash w1"></span><span class="wash w2"></span><span class="wash w3"></span></div>
-
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="logo" href="#top"><span class="logo-seal">拾</span><span class="logo-text">拾光<b>情报站</b></span></a>
-    <nav class="topnav">
-      <a href="#list">全部情报</a><a href="#rules">收录标准</a><a href="#guide">新手指南</a>
-    </nav>
-    <button id="themeBtn" class="btn ghost sm" type="button" aria-label="切换深浅色">🌙 深色</button>
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid-lines"></span></div>
+<header class="topbar"><div class="wrap topbar-in">
+  <a class="logo" href="#top"><span class="logo-mark">✦</span><span class="logo-text">拾光<b>情报站</b></span></a>
+  <nav class="topnav">
+    <a href="#today">今日<span class="nav-more">更新</span></a>
+    <a href="https://list.ainodehub.eu.cc/">🧾 注册<span class="nav-more">清单</span></a>
+    <a href="#list">全部<span class="nav-more">情报</span></a>
+    <a href="#tutorial">📖 新手<span class="nav-more">教程</span></a>
+    <a href="#submit">📮 投稿</a>
+    <a href="#rules"><span class="nav-more">收录</span>标准</a>
+  </nav>
+  <button type="button" class="btn ghost sm" id="themeBtn" aria-label="切换白天夜间模式">🌙 夜间</button>
+</div></header>
+<header class="hero" id="top"><div class="wrap">
+  <p class="eyebrow"><span class="dot"></span> 每日更新 · 人工核实</p>
+  <h1>免费的，<span class="grad">真能白用</span>的<br>都在这了</h1>
+  <p class="sub">只收<b>无绑卡 · 无手机号 · 能长期白用</b>的免费福利，失效及时标记</p>
+  <div class="searchbox"><span class="sicon">🔍</span>
+    <input id="search" type="search" placeholder="试试搜：免费视频 / DeepSeek / 节点 / 无绑卡…（按 / 快速聚焦）">
   </div>
-</header>
-
-<main class="wrap" id="top">
-  <section class="hero">
-    <p class="eyebrow"><span class="dot"></span> 每日核实 · 失效下架 · 邀请链接必标注</p>
-    <h1>免费的资源，<br><em>先核实，再收录。</em></h1>
-    <p class="sub">只挑<b>无绑卡 · 无手机号 · 能长期用</b>的免费额度。状态一目了然：🟢 已核实OK、🟡 待核实、🔴 核实不行，不拿传闻当事实。</p>
-    <div class="searchbox">
-      <span aria-hidden="true">🔍</span>
-      <input id="search" type="search" placeholder="搜一搜：DeepSeek / 视频 / 域名 / 无绑卡…" autocomplete="off">
-      <kbd>/</kbd>
-    </div>
-    <div class="stats" id="stats" aria-label="站点统计"></div>
-  </section>
-
-  <section class="toolbar" id="list">
-    <div class="cats" id="cats" role="tablist" aria-label="分类筛选"></div>
-    <div class="toolbar-right">
-      <select id="statusFilter" aria-label="按核实状态筛选">
-        <option value="all">全部状态</option>
-        <option value="ok">🟢 已核实OK</option>
-        <option value="pending">🟡 待核实</option>
-        <option value="bad">🔴 核实不行</option>
-      </select>
-      <select id="sort" aria-label="排序方式">
-        <option value="hot">按热度</option>
-        <option value="new">按核实日期</option>
-        <option value="name">按名称</option>
-        <option value="votes">按好评数</option>
-      </select>
-    </div>
-  </section>
-
-  <p class="result-line" id="resultLine"></p>
-  <section class="grid" id="grid" aria-live="polite"></section>
-  <div class="empty" id="empty" hidden>
-    <p class="empty-title">没有找到匹配的情报</p>
-    <p>换个关键词，或清掉分类筛选再看看。</p>
-    <button class="btn primary sm" id="resetBtn" type="button">重置筛选</button>
+  <div class="stats">
+    <div class="stat"><b id="statTotal">—</b><span>条情报在架</span></div>
+    <div class="stat"><b id="statOk">—</b><span>条已验证可用</span></div>
+    <div class="stat"><b>每日</b><span>更新核实</span></div>
+    <div class="stat"><b id="statDate">—</b><span>最后更新</span></div>
   </div>
-
+</div></header>
+<section class="wrap"><div class="summary">
+  <span class="summary-icon">🤖</span>
+  <div><h2>今日播报</h2><p id="summaryText">加载中…</p></div>
+  <span class="badge">每日摘要</span>
+</div></section>
+<nav class="cats wrap" id="cats"></nav>
+<main class="wrap">
+  <section id="today">
+    <h2><span class="h2icon">🔥</span> 今日更新 <span class="h2sub">刚核实上架</span></h2>
+    <div class="grid" id="hotGrid"></div>
+  </section>
+  <section id="list">
+    <h2><span class="h2icon">🧺</span> <span id="listTitle">全部情报</span></h2>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" id="onlyOk"> 只看已验证</label>
+      <label class="check"><input type="checkbox" id="onlyFav"> ⭐ 我的收藏</label>
+      <span class="result-n" id="resultN"></span>
+      <select id="sort" aria-label="排序">
+        <option value="listed">最近上架</option>
+        <option value="hot">热度优先</option>
+        <option value="verified">最近验证</option>
+        <option value="name">名称</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>没找到，换个关键词试试。</p>
+  </section>
+  <section class="panel" id="tutorial">
+    <h2><span class="h2icon">📖</span> 新手教程 <span class="h2sub">第一次来？看这 4 步</span></h2>
+    <div class="steps">
+      <article class="step"><span class="step-num">1</span><div class="step-icon">✦</div><h3>什么是情报？</h3>
+        <p>各家公司<b>免费送的额度</b>：免费 AI 模型、视频生成、小机器、域名、流量。有的每天重置，有的每月刷新。</p></article>
+      <article class="step"><span class="step-num">2</span><div class="step-icon">🎯</div><h3>怎么挑？</h3>
+        <p>先看状态点：<b class="c-ok">绿 = 已验证可用</b>，<b class="c-pending">黄 = 待核实</b>，<b class="c-bad">红 = 已失效</b>。再看徽章和验证日期。</p></article>
+      <article class="step"><span class="step-num">3</span><div class="step-icon">🛡️</div><h3>注意安全</h3>
+        <p>注册用独立邮箱，密码别复用；要绑卡、要实名的先想清楚。API Key 不要贴到任何聊天或公开页面。</p></article>
+      <article class="step"><span class="step-num">4</span><div class="step-icon">🔁</div><h3>长期白用</h3>
+        <p>记下额度重置周期和到期日，免费域名记得在到期前走免费续期，别开自动续费。</p></article>
+    </div>
+  </section>
+  <section class="panel" id="submit">
+    <h2><span class="h2icon">📮</span> 投稿分享</h2>
+    <div class="submit-box">
+      <p>发现新的免费福利？按「名称 / 链接 / 免费额度 / 是否绑卡手机号」整理好发给站长，核实后上架并标注状态。</p>
+      <button type="button" class="btn primary" id="copyTpl">复制投稿模板</button>
+    </div>
+  </section>
   <section class="panel" id="rules">
-    <h2>收录标准</h2>
-    <div class="cols">
-      <div><h3>优先收录</h3><p>无绑卡、无手机号、无实名就能用；每日签到、每月重置或永久免费层，能长期白用。</p></div>
-      <div><h3>明确标注</h3><p>🟢 已核实OK 写清核实日期；🟡 待核实表示还没亲自验证；🔴 核实不行表示验证过但不推荐。链接不带邀请参数。</p></div>
-      <div><h3>及时标红</h3><p>核实发现不行或已失效的条目标 🔴 核实不行并保留警示，读者投票也会帮忙复查。</p></div>
-    </div>
-  </section>
-
-  <section class="panel" id="guide">
-    <h2>新手指南 · 三步领额度</h2>
-    <ol class="steps">
-      <li><b>挑</b><span>先看状态：🟢 放心领，🟡 先去官网确认规则，🔴 直接跳过。</span></li>
-      <li><b>领</b><span>点「直达官网」用邮箱注册，到控制台创建 API Key 并妥善保存，Key 不要发给任何人。</span></li>
-      <li><b>用</b><span>把 Base URL、模型名与 Key 填进你常用的客户端；领不了回来投一票「已失效」。</span></li>
-    </ol>
-    <p class="warn">⚠️ 新站运营方不明，敏感内容不要往里发；注册只走官网直达，谨防仿冒站。</p>
+    <h2><span class="h2icon">📏</span> 收录标准</h2>
+    <ul class="rules">
+      <li>优先无绑卡、无手机号、无实名，注册门槛低</li>
+      <li>额度能长期使用或周期重置，一次性试用单独标注</li>
+      <li>链接去除推广 / 邀请参数，不带返利</li>
+      <li>亲自验证过的标绿，未验证标黄，失效标红不删除</li>
+    </ul>
   </section>
 </main>
-
-<footer class="wrap foot">
-  <p>拾光情报站 · 福利规则以各官网为准，本站只做情报整理，不保证长期有效。</p>
-  <p id="footUpdated"></p>
-</footer>
-
-<script src="app.js"></script>
+<footer><div class="wrap foot-in"><span>拾光情报站 · 每日更新</span><span id="footDate"></span></div></footer>
+<script src="app.js?v=20261224"></script>
+<button type="button" id="toTop" aria-label="回到顶部">↑</button>
 </body>
 </html>

@@ -1,129 +1,116 @@
 'use strict';
-/* 拾光情报站 — 数据优先读 data.json；代码仓库不含情报数据，兜底为空 */
-/* status: ok=已核实OK(绿) pending=待核实(黄) bad=核实不行(红) */
-const FALLBACK = {"deals":[],"updated":null};
-const CATS = ['全部', 'AI模型', '视频生成', '免费域名', '邮箱', '节点VPS', '建站工具'];
-const STATUS = { ok: '🟢 已核实OK', pending: '🟡 待核实', bad: '🔴 核实不行' };
-const state = { deals: [], updated: '', cat: '全部', q: '', sort: 'hot', status: 'all',
-  votes: load('intel-votes', {}) };
-const $ = s => document.querySelector(s);
-
-function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
-function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-const statusOf = d => STATUS[d.status] ? d.status : (d.verified ? 'ok' : 'pending');
+/* 拾光情报站 — 数据读 data.json（不进 GitHub）；status: ok 绿 / pending 黄 / bad 红 */
+const CATS = ['全部', 'AI模型', '视频生成', '免费域名', '邮箱', '节点VPS', '建站工具', '搜索API', 'eSIM', '银行卡'];
+let deals = [], cat = '全部', query = '';
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const votes = () => { try { return JSON.parse(localStorage.getItem('votes') || '{}'); } catch { return {}; } };
+const favs = () => { try { return JSON.parse(localStorage.getItem('favs') || '{}'); } catch { return {}; } };
+const CAT_ICON = {'AI模型':'🤖','视频生成':'🎬','免费域名':'🌐','邮箱':'📧','节点VPS':'🖥️','建站工具':'🧰','搜索API':'🔍','eSIM':'📶','银行卡':'💳'};
 
-async function init() {
-  let data = null;
-  try {
-    const r = await fetch('data.json?v='+Date.now(), { cache: 'no-cache' });
-    if (r.ok) data = await r.json();
-  } catch {}
-  if (!data || !Array.isArray(data.deals)) data = FALLBACK;
-  state.deals = data.deals || [];
-  state.updated = data.updated || '';
-  buildCats(); buildStats(); bind(); render();
-  $('#footUpdated').textContent = state.updated ? `数据更新于 ${state.updated} · 共 ${state.deals.length} 条情报` : '';
-}
-
-function buildCats() {
-  $('#cats').innerHTML = CATS.map(c => {
-    const n = c === '全部' ? state.deals.length : state.deals.filter(d => d.cat === c).length;
-    return `<button class="cat${c === state.cat ? ' on' : ''}" data-cat="${c}" role="tab">${c} ${n}</button>`;
-  }).join('');
-  document.querySelectorAll('.cat').forEach(b => b.onclick = () => {
-    state.cat = b.dataset.cat;
-    document.querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x === b));
-    render();
-  });
-}
-
-function buildStats() {
-  const d = state.deals;
-  const count = s => d.filter(x => statusOf(x) === s).length;
-  const items = [
-    [d.length, '条情报在架', ''],
-    [count('ok'), '🟢 已核实OK', 'stat-ok'],
-    [count('pending'), '🟡 待核实', 'stat-pending'],
-    [count('bad'), '🔴 核实不行', 'stat-bad'],
-  ];
-  $('#stats').innerHTML = items.map(([n, s, c]) => `<div class="stat ${c}"><b>${n}</b><span>${s}</span></div>`).join('');
-}
-
-function filtered() {
-  const q = state.q.trim().toLowerCase();
-  let list = state.deals.filter(d =>
-    (state.cat === '全部' || d.cat === state.cat) &&
-    (state.status === 'all' || statusOf(d) === state.status) &&
-    (!q || `${d.name} ${d.benefit} ${d.desc} ${d.cat} ${(d.badges || []).join(' ')} ${d.tags || ''} ${STATUS[statusOf(d)]}`.toLowerCase().includes(q)));
-  const good = d => (state.votes[d.id]?.good || 0);
-  const sorters = {
-    hot: (a, b) => (b.hot || 0) - (a.hot || 0),
-    new: (a, b) => (b.verified || '').localeCompare(a.verified || ''),
-    name: (a, b) => a.name.localeCompare(b.name, 'zh'),
-    votes: (a, b) => good(b) - good(a) || (b.hot || 0) - (a.hot || 0),
-  };
-  return list.sort(sorters[state.sort] || sorters.hot);
-}
-
-function card(d, i) {
-  const v = state.votes[d.id] || {};
-  const st = statusOf(d);
-  const badges = `<span class="badge status status-${st}">${STATUS[st]}${d.verified ? ` · ${esc(d.verified)}` : ''}</span>` +
-    (d.badges || []).map(b => `<span class="badge">${esc(b)}</span>`).join('');
-  return `<article class="card card-${st}" style="animation-delay:${Math.min(i * 40, 400)}ms">
-    <div class="card-top"><span class="avatar">${esc(d.name.slice(0, 1))}</span>
-      <h3>${esc(d.name)}</h3><span class="cat-tag">${esc(d.cat)}</span></div>
-    <p class="benefit">${esc(d.benefit)}</p>
-    <p class="desc">${esc(d.desc)}</p>
-    <div class="badges">${badges}</div>
-    <div class="card-foot">
-      <button class="vote${v.mine === 'good' ? ' on-good' : ''}" data-vote="good" data-id="${esc(d.id)}">✓ 还能用 ${v.good || ''}</button>
-      <button class="vote${v.mine === 'bad' ? ' on-bad' : ''}" data-vote="bad" data-id="${esc(d.id)}">✕ 已失效 ${v.bad || ''}</button>
-      <a class="go" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">直达官网 →</a>
+function card(d) {
+  const v = votes()[d.id];
+  const badges = (d.badges || []).map(b => `<span class="badge">${esc(b)}</span>`).join('');
+  const state = d.status === 'ok' && d.verified ? `验证于 ${esc(d.verified)}`
+    : d.status === 'bad' ? '已失效' : '待核实';
+  const meta = `${d.listed ? `上架 ${esc(d.listed)} · ` : ''}${state}`;
+  return `<article class="card reveal"><button type="button" class="fav ${favs()[d.id] ? 'on' : ''}" data-fav="${esc(d.id)}" aria-label="收藏">${favs()[d.id] ? '★' : '☆'}</button>
+    <div class="card-head"><span class="sdot ${esc(d.status || 'pending')}"></span>
+      <h3>${CAT_ICON[d.cat] || '✦'} ${esc(d.name)}</h3>${(d.hot||0)>=90?'<span class="hot-tag">热门</span>':''}<span class="cat-tag">${esc(d.cat || '')}</span></div>
+    <div class="benefit">${esc(d.benefit || '')}</div>
+    <p class="desc">${esc(d.desc || '')}</p>
+    ${badges ? `<div class="badges">${badges}</div>` : ''}
+    <div class="reg reg-${esc(d.reg || 'none')}">${d.reg === 'ok' ? '✅ 已注册' : d.reg === 'fail' ? '❌ 注册失败' : '⚪ 未注册'}${d.regNote && d.reg !== 'none' ? ` · ${esc(d.regNote)}` : ''}</div>
+    <div class="card-foot"><span>${meta}</span>
+      <button type="button" class="vote ${v ? 'on' : ''}" data-vote="${esc(d.id)}">✅ 还能用${v ? ' · 已投' : ''}</button>
+      <a class="open" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">去看看 →</a>
     </div></article>`;
 }
 
+function renderCats() {
+  $('cats').innerHTML = CATS.map(c => {
+    const n = c === '全部' ? deals.length : deals.filter(d => d.cat === c).length;
+    return `<button type="button" class="cat ${c === cat ? 'on' : ''}" data-cat="${c}">${CAT_ICON[c] || '🧺'} ${c}<span class="n">${n}</span></button>`;
+  }).join('');
+}
+
 function render() {
-  const list = filtered();
-  $('#grid').innerHTML = list.map(card).join('');
-  $('#empty').hidden = list.length > 0;
-  $('#resultLine').textContent = `共 ${list.length} 条${state.cat !== '全部' ? ` · ${state.cat}` : ''}${state.status !== 'all' ? ` · ${STATUS[state.status]}` : ''}${state.q ? ` · 搜索「${state.q}」` : ''}`;
-  document.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => vote(b.dataset.id, b.dataset.vote));
+  const q = query.trim().toLowerCase();
+  const match = d => (!q || [d.name, d.desc, d.benefit, d.cat, d.tags, ...(d.badges || [])]
+    .join(' ').toLowerCase().includes(q));
+  const hot = [...deals].filter(match)
+    .sort((a, b) => (b.verified || '').localeCompare(a.verified || '') || (b.hot || 0) - (a.hot || 0))
+    .slice(0, 6);
+  $('hotGrid').innerHTML = hot.map(card).join('');
+  let list = deals.filter(d => (cat === '全部' || d.cat === cat) && match(d));
+  if ($('onlyOk').checked) list = list.filter(d => d.status === 'ok');
+  if ($('onlyFav').checked) list = list.filter(d => favs()[d.id]);
+  const sort = $('sort').value;
+  list.sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name, 'zh')
+    : sort === 'listed' ? (b.listed || '').localeCompare(a.listed || '') || (b.hot || 0) - (a.hot || 0)
+    : sort === 'verified' ? (b.verified || '').localeCompare(a.verified || '')
+    : (b.hot || 0) - (a.hot || 0));
+  $('grid').innerHTML = list.map(card).join('');
+  $('empty').hidden = list.length > 0;
+  $('resultN').textContent = `共 ${list.length} 条`;
+  $('listTitle').textContent = cat === '全部' ? '全部情报' : cat;
 }
 
-function vote(id, kind) {
-  const v = state.votes[id] || { good: 0, bad: 0, mine: null };
-  if (v.mine === kind) { v[kind] = Math.max(0, v[kind] - 1); v.mine = null; }
-  else {
-    if (v.mine) v[v.mine] = Math.max(0, v[v.mine] - 1);
-    v[kind]++; v.mine = kind;
-  }
-  state.votes[id] = v;
-  save('intel-votes', state.votes);
-  render();
+async function load() {
+  try {
+    const r = await fetch('data.json?v=' + Date.now(), { cache: 'no-cache' });
+    const data = await r.json();
+    deals = data.deals || [];
+    $('statDate').textContent = data.updated || '—';
+    $('footDate').textContent = data.updated ? `数据更新于 ${data.updated}` : '';
+  } catch { deals = []; }
+  $('statTotal').textContent = deals.length;
+  $('statOk').textContent = deals.filter(d => d.status === 'ok').length;
+  const okN = deals.filter(d => d.status === 'ok').length;
+  const pendN = deals.filter(d => d.status === 'pending').length;
+  const top = [...deals].sort((a,b)=>(b.hot||0)-(a.hot||0))[0];
+  $('summaryText').textContent = `在架 ${deals.length} 条情报，其中 ${okN} 条已亲自验证可用、${pendN} 条待核实。` +
+    (top ? `当前最热门的是 ${top.name}（${top.benefit || ''}）。` : '');
+  renderCats(); render();
 }
 
-function bind() {
-  const search = $('#search');
-  search.addEventListener('input', () => { state.q = search.value; render(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
-  });
-  $('#sort').onchange = e => { state.sort = e.target.value; render(); };
-  $('#statusFilter').onchange = e => { state.status = e.target.value; render(); };
-  $('#resetBtn').onclick = () => {
-    state.q = ''; search.value = ''; state.cat = '全部'; state.status = 'all';
-    $('#statusFilter').value = 'all'; buildCats(); render();
-  };
-  const btn = $('#themeBtn');
-  const paint = () => btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️ 浅色' : '🌙 深色';
-  paint();
-  btn.onclick = () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try{localStorage.setItem('intel-theme',next)}catch{} paint();
-  };
-}
+$('search').addEventListener('input', e => { query = e.target.value; render(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('search')) { e.preventDefault(); $('search').focus(); }
+});
+$('cats').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  cat = b.dataset.cat; renderCats(); render();
+});
+$('onlyOk').addEventListener('change', render);
+$('onlyFav').addEventListener('change', render);
+$('sort').addEventListener('change', render);
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if (f) { const v = favs(); const id = f.dataset.fav;
+    v[id] = !v[id]; if (!v[id]) delete v[id];
+    localStorage.setItem('favs', JSON.stringify(v)); render(); return; }
+  const b = e.target.closest('[data-vote]'); if (!b) return;
+  const v = votes(); const id = b.dataset.vote;
+  v[id] = !v[id]; if (!v[id]) delete v[id];
+  localStorage.setItem('votes', JSON.stringify(v)); render();
+});
+const themeBtn = $('themeBtn');
+const syncTheme = () => themeBtn.textContent =
+  document.documentElement.dataset.theme === 'dark' ? '☀️ 白天' : '🌙 夜间';
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : '';
+  localStorage.setItem('theme', dark ? 'dark' : 'light'); syncTheme();
+});
+syncTheme();
+load();
 
-init();
+$('copyTpl').addEventListener('click', async () => {
+  const tpl = '名称：\n链接：\n免费额度：\n是否绑卡/手机号：\n备注：';
+  try { await navigator.clipboard.writeText(tpl); $('copyTpl').textContent = '已复制 ✓'; }
+  catch { $('copyTpl').textContent = '复制失败，请手动整理'; }
+  setTimeout(() => $('copyTpl').textContent = '复制投稿模板', 2000);
+});
+addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 600), { passive: true });
+$('toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
