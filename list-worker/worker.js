@@ -49,7 +49,7 @@ function loginPage(err=''){
   <p class="meta">用 Outlook 邮箱登录后查看已注册的羊毛清单。</p>
   ${err?`<p class="err">${err}</p>`:''}
   <form method="POST" action="/list/login">
-    <input name="email" type="email" placeholder="Outlook 邮箱" value="${ALLOWED_EMAIL}" required>
+    <input name="email" type="email" placeholder="Outlook 邮箱" required>
     <input name="password" type="password" placeholder="密码" required>
     <label class="chk"><input type="checkbox" name="remember" value="1"> 30 天内保持登录</label>
     <button type="submit">登录</button>
