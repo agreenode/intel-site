@@ -48,7 +48,7 @@ function loginPage(err=''){
   return page('登录', `<div class="login card"><h1>🔐 注册清单</h1>
   <p class="meta">用 Outlook 邮箱登录后查看已注册的羊毛清单。</p>
   ${err?`<p class="err">${err}</p>`:''}
-  <form method="POST" action="/login">
+  <form method="POST" action="/list/login">
     <input name="email" type="email" placeholder="Outlook 邮箱" value="${ALLOWED_EMAIL}" required>
     <input name="password" type="password" placeholder="密码" required>
     <label class="chk"><input type="checkbox" name="remember" value="1"> 30 天内保持登录</label>
@@ -59,7 +59,7 @@ function setupPage(token, err=''){
   return page('设置密码', `<div class="login card"><h1>设置登录密码</h1>
   <p class="meta">首次使用，为 ${ALLOWED_EMAIL} 设置清单登录密码。</p>
   ${err?`<p class="err">${err}</p>`:''}
-  <form method="POST" action="/setup">
+  <form method="POST" action="/list/setup">
     <input type="hidden" name="token" value="${token}">
     <input name="password" type="password" placeholder="新密码（至少8位）" required minlength="8">
     <input name="password2" type="password" placeholder="再输一次" required minlength="8">
@@ -73,15 +73,15 @@ function listPage(){
     return `<div class="card"><div class="row"><strong>${x.name}</strong><span><span class="meta">${x.cat} · ${x.date}</span><span class="badge ${c}">${t}</span></span></div>
     <div class="meta">账号：${x.account}</div><div class="detail">${x.detail}</div></div>`;
   }).join('');
-  return page('注册清单', `<div class="row"><h1>🧾 注册清单</h1><span><a href="https://intel.ainodehub.eu.cc/">情报站</a> · <a href="/logout">退出登录</a></span></div>
+  return page('注册清单', `<div class="row"><h1>🧾 注册清单</h1><span><a href="https://intel.ainodehub.eu.cc/">情报站</a> · <a href="/list/logout">退出登录</a></span></div>
   <p class="meta">仅列出已经注册过的项目，共 ${INVENTORY.items.length} 项 · 更新于 ${INVENTORY.updated}</p>${cards}`);
 }
 export default {
   async fetch(req, env){
-    const url = new URL(req.url);
+    const url = new URL(req.url); url.pathname = url.pathname.replace(/^\/list(?=\/|$)/,'') || '/';
     if(url.pathname === '/setup'){
       const token = await env.AUTH.get('setup_token');
-      if(!token) return page('已设置','<div class="login card"><h1>密码已设置</h1><p><a href="/">去登录</a></p></div>');
+      if(!token) return page('已设置','<div class="login card"><h1>密码已设置</h1><p><a href="/list">去登录</a></p></div>');
       if(req.method === 'GET'){
         if(url.searchParams.get('token') !== token) return new Response('Forbidden',{status:403});
         return setupPage(token);
@@ -93,7 +93,7 @@ export default {
       const salt = crypto.randomUUID();
       await env.AUTH.put('pw', JSON.stringify({salt, hash: await pbkdf2(pw, salt)}));
       await env.AUTH.delete('setup_token');
-      return new Response(null,{status:302,headers:{Location:'/', 'Set-Cookie': await makeCookie(env,true)}});
+      return new Response(null,{status:302,headers:{Location:'/list', 'Set-Cookie': await makeCookie(env,true)}});
     }
     if(url.pathname === '/login' && req.method === 'POST'){
       const f = await req.formData();
@@ -103,10 +103,10 @@ export default {
       if(!rec) return loginPage('尚未设置密码，请用首次设置链接');
       const {salt, hash} = JSON.parse(rec);
       if(email !== ALLOWED_EMAIL || (await pbkdf2(pw, salt)) !== hash) return loginPage('邮箱或密码不对');
-      return new Response(null,{status:302,headers:{Location:'/', 'Set-Cookie': await makeCookie(env, f.get('remember')==='1')}});
+      return new Response(null,{status:302,headers:{Location:'/list', 'Set-Cookie': await makeCookie(env, f.get('remember')==='1')}});
     }
     if(url.pathname === '/logout'){
-      return new Response(null,{status:302,headers:{Location:'/', 'Set-Cookie':'session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'}});
+      return new Response(null,{status:302,headers:{Location:'/list', 'Set-Cookie':'session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'}});
     }
     if(!(await authed(env, req))) return loginPage();
     return listPage();
