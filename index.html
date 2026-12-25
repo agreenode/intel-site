@@ -14,11 +14,8 @@
   <a class="logo" href="#top"><span class="logo-mark">✦</span><span class="logo-text">拾光<b>情报站</b></span></a>
   <nav class="topnav">
     <a href="#today">今日<span class="nav-more">更新</span></a>
-    <a href="https://list.ainodehub.eu.cc/">🧾 注册<span class="nav-more">清单</span></a>
-    <a href="#list">全部<span class="nav-more">情报</span></a>
-    <a href="#tutorial">📖 新手<span class="nav-more">教程</span></a>
-    <a href="#submit">📮 投稿</a>
-    <a href="#rules"><span class="nav-more">收录</span>标准</a>
+    <a href="/list">🧾 注册<span class="nav-more">清单</span></a>
+    <a href="#all">全部<span class="nav-more">情报</span></a>
   </nav>
   <button type="button" class="btn ghost sm" id="themeBtn" aria-label="切换白天夜间模式">🌙 夜间</button>
 </div></header>
@@ -47,7 +44,7 @@
     <h2><span class="h2icon">🔥</span> 今日更新 <span class="h2sub">刚核实上架</span></h2>
     <div class="grid" id="hotGrid"></div>
   </section>
-  <section id="list">
+  <section id="all">
     <h2><span class="h2icon">🧺</span> <span id="listTitle">全部情报</span></h2>
     <div class="toolbar">
       <label class="check"><input type="checkbox" id="onlyOk"> 只看已验证</label>
@@ -62,35 +59,6 @@
     </div>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>没找到，换个关键词试试。</p>
-  </section>
-  <section class="panel" id="tutorial">
-    <h2><span class="h2icon">📖</span> 新手教程 <span class="h2sub">第一次来？看这 4 步</span></h2>
-    <div class="steps">
-      <article class="step"><span class="step-num">1</span><div class="step-icon">✦</div><h3>什么是情报？</h3>
-        <p>各家公司<b>免费送的额度</b>：免费 AI 模型、视频生成、小机器、域名、流量。有的每天重置，有的每月刷新。</p></article>
-      <article class="step"><span class="step-num">2</span><div class="step-icon">🎯</div><h3>怎么挑？</h3>
-        <p>先看状态点：<b class="c-ok">绿 = 已验证可用</b>，<b class="c-pending">黄 = 待核实</b>，<b class="c-bad">红 = 已失效</b>。再看徽章和验证日期。</p></article>
-      <article class="step"><span class="step-num">3</span><div class="step-icon">🛡️</div><h3>注意安全</h3>
-        <p>注册用独立邮箱，密码别复用；要绑卡、要实名的先想清楚。API Key 不要贴到任何聊天或公开页面。</p></article>
-      <article class="step"><span class="step-num">4</span><div class="step-icon">🔁</div><h3>长期白用</h3>
-        <p>记下额度重置周期和到期日，免费域名记得在到期前走免费续期，别开自动续费。</p></article>
-    </div>
-  </section>
-  <section class="panel" id="submit">
-    <h2><span class="h2icon">📮</span> 投稿分享</h2>
-    <div class="submit-box">
-      <p>发现新的免费福利？按「名称 / 链接 / 免费额度 / 是否绑卡手机号」整理好发给站长，核实后上架并标注状态。</p>
-      <button type="button" class="btn primary" id="copyTpl">复制投稿模板</button>
-    </div>
-  </section>
-  <section class="panel" id="rules">
-    <h2><span class="h2icon">📏</span> 收录标准</h2>
-    <ul class="rules">
-      <li>优先无绑卡、无手机号、无实名，注册门槛低</li>
-      <li>额度能长期使用或周期重置，一次性试用单独标注</li>
-      <li>链接去除推广 / 邀请参数，不带返利</li>
-      <li>亲自验证过的标绿，未验证标黄，失效标红不删除</li>
-    </ul>
   </section>
 </main>
 <footer><div class="wrap foot-in"><span>拾光情报站 · 每日更新</span><span id="footDate"></span></div></footer>

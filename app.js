@@ -20,7 +20,7 @@ function card(d) {
     <div class="benefit">${esc(d.benefit || '')}</div>
     <p class="desc">${esc(d.desc || '')}</p>
     ${badges ? `<div class="badges">${badges}</div>` : ''}
-    <div class="reg reg-${esc(d.reg || 'none')}">${d.reg === 'ok' ? '✅ 已注册' : d.reg === 'fail' ? '❌ 注册失败' : '⚪ 未注册'}${d.regNote && d.reg !== 'none' ? ` · ${esc(d.regNote)}` : ''}</div>
+    <div class="reg reg-${esc(d.check || 'ready')}">${d.check === 'ok' ? '✅ 已核查 · 可用' : d.check === 'no' ? '❌ 已核查 · 不可用' : d.check === 'missing' ? `⚠️ 未核查 · 尚缺：${esc((d.missing||[]).join('、'))}` : '◐ 未核查 · 条件齐全，可直接注册'}${(d.check === 'ok' || d.check === 'no') && d.regNote ? ` · ${esc(d.regNote)}` : ''}</div>
     <div class="card-foot"><span>${meta}</span>
       <button type="button" class="vote ${v ? 'on' : ''}" data-vote="${esc(d.id)}">✅ 还能用${v ? ' · 已投' : ''}</button>
       <a class="open" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">去看看 →</a>
@@ -106,11 +106,5 @@ themeBtn.addEventListener('click', () => {
 syncTheme();
 load();
 
-$('copyTpl').addEventListener('click', async () => {
-  const tpl = '名称：\n链接：\n免费额度：\n是否绑卡/手机号：\n备注：';
-  try { await navigator.clipboard.writeText(tpl); $('copyTpl').textContent = '已复制 ✓'; }
-  catch { $('copyTpl').textContent = '复制失败，请手动整理'; }
-  setTimeout(() => $('copyTpl').textContent = '复制投稿模板', 2000);
-});
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 600), { passive: true });
 $('toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));

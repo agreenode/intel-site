@@ -111,3 +111,4 @@ footer{margin-top:56px;border-top:1px solid var(--border);color:var(--muted);fon
 @media(max-width:720px){.summary{flex-direction:column}.summary .badge{margin-left:0}.submit-box{grid-template-columns:1fr}}
 .reg{font-size:13px;line-height:1.55;padding:8px 11px;border-radius:10px;background:var(--accent-soft)}
 .reg-ok{color:#14713c}.reg-fail{color:#b3261e;background:#fde8e8}.reg-none{color:var(--muted);background:transparent;border:1px dashed var(--border)}
+.reg-ready{color:#8a6100}.reg-missing{color:#b3261e;background:#fff3d6}.reg-no{color:#b3261e;background:#fde8e8}
