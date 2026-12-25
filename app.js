@@ -38,10 +38,6 @@ function render() {
   const q = query.trim().toLowerCase();
   const match = d => (!q || [d.name, d.desc, d.benefit, d.cat, d.tags, ...(d.badges || [])]
     .join(' ').toLowerCase().includes(q));
-  const hot = [...deals].filter(match)
-    .sort((a, b) => (b.verified || '').localeCompare(a.verified || '') || (b.hot || 0) - (a.hot || 0))
-    .slice(0, 6);
-  $('hotGrid').innerHTML = hot.map(card).join('');
   let list = deals.filter(d => (cat === '全部' || d.cat === cat) && match(d));
   if ($('onlyOk').checked) list = list.filter(d => d.status === 'ok');
   if ($('onlyFav').checked) list = list.filter(d => favs()[d.id]);
